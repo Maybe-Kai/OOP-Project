@@ -27,7 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: manage_stock.php?action=remove');
         exit;
     } elseif ($action === 'clear_all') {
+        $inventory->clearAll();
+        unset($_SESSION['inventory']);
         $_SESSION['inventory'] = new Inventory();
+        $inventory = $_SESSION['inventory'];
         $message = 'All products cleared!';
     }
 }

@@ -32,6 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $message = "Stock removed successfully! New stock: {$item->stock}";
             }
             
+            // Save changes to file
+            $inventory->saveToFile();
+            
             // Redirect after 2 seconds
             header("refresh:2;url=index.php");
         } catch (StockException $e) {
@@ -98,7 +101,7 @@ $items = $inventory->getAllItems();
         <?php endif; ?>
         
         <footer class="footer">
-            © John Kaiser Ocoma | 2025
+            © 2025 Inventory System. All rights reserved
         </footer>
     </div>
 </body>

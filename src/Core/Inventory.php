@@ -5,9 +5,15 @@ use Models\Item;
 
 class Inventory {
     private array $items = [];
+    private string $filename = 'Products.txt';
+
+    public function __construct() {
+        $this->loadFromFile();
+    }
 
     public function addItem(Item $item) {
         $this->items[] = $item;
+        $this->saveToFile();
     }
 
     public function listItems() {
@@ -47,5 +53,45 @@ class Inventory {
             $total += ($item->price * $item->stock);
         }
         return $total;
+    }
+
+    // Save inventory to file
+    public function saveToFile() {
+        $data = [];
+        foreach ($this->items as $item) {
+            $data[] = [
+                'name' => $item->name,
+                'price' => $item->price,
+                'stock' => $item->stock
+            ];
+        }
+        file_put_contents($this->filename, json_encode($data, JSON_PRETTY_PRINT));
+    }
+
+    // Load inventory from file
+    private function loadFromFile() {
+        if (file_exists($this->filename)) {
+            $content = file_get_contents($this->filename);
+            $data = json_decode($content, true);
+            
+            if (is_array($data)) {
+                foreach ($data as $itemData) {
+                    $item = new \Models\Item(
+                        $itemData['name'],
+                        $itemData['price'],
+                        $itemData['stock']
+                    );
+                    $this->items[] = $item;
+                }
+            }
+        }
+    }
+
+    // Clear all items and delete file
+    public function clearAll() {
+        $this->items = [];
+        if (file_exists($this->filename)) {
+            unlink($this->filename);
+        }
     }
 }
